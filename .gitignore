@@ -1,0 +1,27 @@
+# Secrets
+.env
+*.pem
+*.key
+*.pfx
+*.lic
+id_rsa*
+id_ed25519*
+*vault-pass*
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!example.tfvars
+
+# Python
+.venv/
+__pycache__/
+
+# VM and device images
+*.iso
+*.ova
+*.vmdk
+*.qcow2
+*.bin
