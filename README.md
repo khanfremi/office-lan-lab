@@ -1,58 +1,61 @@
-# Office LAN with VLANs, inter-VLAN routing and DHCP
+# Office building network with redundant uplinks and port security
 
-A small office has three departments that need separate networks but must still reach each other. This lab puts each department in its own VLAN, with one router as the gateway and DHCP server for all three.
+A company uses four floors, with one department on each. Every floor needs its own network, must stay online when an uplink fails, and must block unknown devices.
 
-![Topology](screenshots/WUP-L01-01-topology.png)
+![Floor view of the network](screenshots/WUP-L02-01-floor-view.png)
 
-Built in EVE-NG with one Cisco IOS router, one Cisco IOS switch and three virtual PCs.
+Built in Cisco Packet Tracer with two Catalyst 3560 core switches, four Catalyst 2960 floor switches and four PCs.
 
 ## Network plan
 
-| Department | VLAN | Subnet | Gateway | DHCP range | Switch port |
+| Floor | Department | VLAN | Subnet | Gateway | Floor switch |
 | --- | --- | --- | --- | --- | --- |
-| Sales | 10 | 10.10.10.0/24 | 10.10.10.1 | .100 to .199 | Ethernet0/1 |
-| HR | 20 | 10.10.20.0/24 | 10.10.20.1 | .100 to .199 | Ethernet0/2 |
-| IT | 30 | 10.10.30.0/24 | 10.10.30.1 | .100 to .199 | Ethernet0/3 |
+| 4 | Finance | 40 | 10.10.40.0/24 | 10.10.40.1 | HQ-SW06 |
+| 3 | IT | 30 | 10.10.30.0/24 | 10.10.30.1 | HQ-SW05 |
+| 2 | HR | 20 | 10.10.20.0/24 | 10.10.20.1 | HQ-SW04 |
+| 1 | Sales | 10 | 10.10.10.0/24 | 10.10.10.1 | HQ-SW03 |
+| Ground | Server room, switch management | 99 | 10.10.99.0/24 | 10.10.99.1 | HQ-SW01, HQ-SW02 |
 
-Switch management address: 10.10.30.2, in the IT VLAN.
+PCs get addresses from .100 to .199 by DHCP.
 
 ## How it works
 
-1. Each PC connects to an access port in its department's VLAN.
-2. One 802.1Q trunk carries all three VLANs from the switch to the router.
-3. The router has one subinterface per VLAN, which is that department's gateway.
-4. The router gives out addresses from one DHCP pool per VLAN.
+1. Each floor switch has two uplinks, one to each core switch.
+2. Rapid PVST+ keeps one uplink active and blocks the other to prevent a loop.
+3. HQ-SW01 is the spanning tree root, the gateway for every VLAN and the DHCP server. HQ-SW02 is the backup root.
+4. Each PC port accepts one MAC address. Any other device shuts the port down.
 
 ## Results
 
 | Test | Result |
 | --- | --- |
-| All three PCs get an address by DHCP | Pass |
-| Sales PC to HR PC | 5 of 5 replies |
-| Sales PC to IT PC | 5 of 5 replies |
-| Switch erased, then restored from its saved config by script | Pass, 1 min 8 s |
+| All four PCs get an address by DHCP | Pass |
+| Sales PC to HR, IT and Finance | Pass, only the first ping to each timed out |
+| HQ-SW01 is the spanning tree root for all five VLANs | Pass |
+| Main uplink of floor 1 cut during a ping | Pass, no ping lost |
+| Unknown MAC address on the Sales port | Pass, the port shut down |
 
-![Pings from the Sales PC to HR and IT](screenshots/WUP-L01-02-ping-between-vlans.png)
-
-All tests: [lab notes](labs/WUP-L01-Office-LAN/README.md)
+Details: [lab notes](labs/WUP-L02-Building-Design/README.md)
 
 ## Build it yourself
 
-You need EVE-NG and your own licensed Cisco IOL router and switch images. No images are included here.
+1. Open [WUP-L02-Building-Design.pkt](labs/WUP-L02-Building-Design/WUP-L02-Building-Design.pkt) in Cisco Packet Tracer 9.2.0.
+2. To rebuild a switch instead, paste [vlans.cfg](labs/WUP-L02-Building-Design/configs/vlans.cfg) in configuration mode, then the switch's file from [configs](labs/WUP-L02-Building-Design/configs). I have not tested this restore yet.
 
-1. Import [WUP-L01-Office-LAN.zip](labs/WUP-L01-Office-LAN/WUP-L01-Office-LAN.zip) into EVE-NG, and select your own images if the names differ.
-2. Start the router and the switch.
-3. If they start without a config, paste [HQ-SW01.cfg](labs/WUP-L01-Office-LAN/configs/HQ-SW01.cfg) and [HQ-RTR01.cfg](labs/WUP-L01-Office-LAN/configs/HQ-RTR01.cfg) in configuration mode.
-4. Run `no shutdown` on the router's Ethernet0/0 and the switch's Vlan30, then `write memory` on both.
-5. Start the PCs, run `ip dhcp` on each, then ping between them.
+The devices, cables and floor view can also be created by script: [build-topology.js](labs/WUP-L02-Building-Design/build-topology.js).
+
+## Version 1
+
+This project started as a [three-department office LAN](labs/WUP-L01-Office-LAN/README.md) in EVE-NG, with one router and one switch. Each was a single point of failure. Version 2 adds a second core switch and a spare uplink for every floor.
 
 ## More
 
 - [Design decisions](docs/decisions.md)
 - [Troubleshooting log](docs/troubleshooting.md)
 
-## What I would add for a real office
+## What I would add for a real building
 
+- Gateway redundancy with HSRP. If HQ-SW01 fails, the floors can't reach each other.
 - Access lists between departments. At the moment every VLAN can reach every other one.
-- SSH with named users for device management, and the switch's web server turned off.
-- A second switch and router, because each one is a single point of failure here.
+- SSH with named users for switch management.
+- Unused ports on the core switches turned off, as they already are on the floors.

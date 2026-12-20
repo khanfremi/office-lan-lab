@@ -52,3 +52,13 @@ Screenshots: [topology](../../screenshots/WUP-L01-01-topology.png), [pings betwe
 - [x] One restore tested (HQ-SW01, 19 December 2026)
 
 To restore a device: paste its file from `configs/` in configuration mode, run `no shutdown` on the interfaces in use, then `write memory` and repeat the tests.
+
+## Build it yourself
+
+You need EVE-NG and your own licensed Cisco IOL router and switch images. No images are included here.
+
+1. Import [WUP-L01-Office-LAN.zip](WUP-L01-Office-LAN.zip) into EVE-NG, and select your own images if the names differ.
+2. Start the router and the switch.
+3. If they start without a config, paste [HQ-SW01.cfg](configs/HQ-SW01.cfg) and [HQ-RTR01.cfg](configs/HQ-RTR01.cfg) in configuration mode.
+4. Run `no shutdown` on the router's Ethernet0/0 and the switch's Vlan30, then `write memory` on both.
+5. Start the PCs, run `ip dhcp` on each, then ping between them.
