@@ -1,7 +1,7 @@
 # WUP-L04-OSPF-Triangle
 
 - **Project:** 01-warmup-office-lan
-- **Runs on:** Cisco Modeling Labs Free 2.9.1, IOL-XE 17.16 routers and Alpine Linux PCs
+- **Runs on:** Cisco Modeling Labs Free 2.9.1, IOL-XE 17.16 routers and Alpine Linux Desktop PCs
 - **Goal:** Three routers in a triangle with multi-area OSPF, and a link failover test
 - **Started:** 20 December 2026
 - **Finished:** 20 December 2026
@@ -53,10 +53,18 @@ Tested on 20 December 2026.
 | --- | --- |
 | Each router has the other two as `FULL` neighbours | Pass |
 | BR1-RTR01 learns the HQ LAN as an inter-area route (`O IA`) | Pass |
-| HQ-PC01 to BR1-PC01, 10.20.50.10 | Pass, 5 of 5 replies |
+| HQ-PC01 to BR1-PC01, 10.20.50.10 | Pass, 5 of 5 replies, again after the PCs were replaced |
 | HQ-RTR01 Ethernet0/2 shut during a continuous ping | Pass, 33 sent, 33 received, no loss |
 | Route to 10.20.50.0/24 after the link was shut | Moved to HQ-RTR02, via 10.10.255.2, cost 20 to 30 |
 | Link turned back on | BR1-RTR01 `FULL` again within 6 seconds |
+
+## Problem: pings failed after the PCs were replaced
+
+- **Date:** 20 December 2026
+- **Symptom:** Both PCs were replaced with CML Desktop nodes, to show a PC symbol, with the same addresses. HQ-PC01 then got no reply from BR1-PC01: 5 sent, 0 received.
+- **Cause:** The routers still had ARP entries that linked the PC addresses to the MAC addresses of the old PCs. Cisco keeps ARP entries for 4 hours.
+- **Fix:** `clear arp-cache` on BR1-RTR01 and HQ-RTR01. The ping then worked, 5 of 5.
+- **Lesson:** After replacing a device that keeps its IP address, clear the ARP cache on its gateway.
 
 ## Known limit
 
