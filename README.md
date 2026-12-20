@@ -52,6 +52,8 @@ This project started as a [three-department office LAN](labs/WUP-L01-Office-LAN/
 
 - [Design decisions](docs/decisions.md)
 - [Troubleshooting log](docs/troubleshooting.md)
+- [OSPF triangle lab](labs/WUP-L04-OSPF-Triangle/README.md): three routers in CML with multi-area OSPF and a link failover test
+- [Article on Medium](https://medium.com/@khanfremi/i-cut-the-main-uplink-of-an-office-floor-no-pings-were-lost-11737fcdc027): the design, the tests and what is still missing
 
 ## What I would add for a real building
 
