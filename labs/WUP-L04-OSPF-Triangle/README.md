@@ -11,6 +11,8 @@
 
 Head office has two routers and branch office 1 has one. They are linked in a triangle, so every router has two paths to the others.
 
+![The lab in CML with the three OSPF areas](../../screenshots/WUP-L04-01-topology.png)
+
 | OSPF area | What is in it |
 | --- | --- |
 | 0, backbone | The three router links and all loopbacks |
