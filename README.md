@@ -2,7 +2,9 @@
 
 A company uses four floors, with one department on each. Every floor needs its own network, must stay online when an uplink fails, and must block unknown devices.
 
-![Floor view of the network](screenshots/WUP-L02-01-floor-view.png)
+![Network diagram of the four-floor building](diagrams/WUP-L02-topology.png)
+
+The same lab in Packet Tracer: [floor view](screenshots/WUP-L02-01-floor-view.png)
 
 Built in Cisco Packet Tracer with two Catalyst 3560 core switches, four Catalyst 2960 floor switches and four PCs.
 

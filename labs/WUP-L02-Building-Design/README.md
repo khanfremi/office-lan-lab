@@ -10,6 +10,8 @@
 
 Two core switches, and one access switch per floor. Every access switch has one uplink to each core switch, so a floor stays connected if one uplink fails. HQ-SW01 routes between the VLANs and gives out addresses.
 
+![Network diagram of the four-floor building](../../diagrams/WUP-L02-topology.png)
+
 | Floor | Department | VLAN | Subnet | Gateway | Access switch | PC |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Sales | 10 SALES | 10.10.10.0/24 | 10.10.10.1 | HQ-SW03 | HQ-SALES-PC01 |
